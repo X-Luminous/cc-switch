@@ -2307,6 +2307,15 @@
     "testFailed": "속도 테스트 실패: {{error}}",
     "empty": "엔드포인트 없음"
   },
+  "codexDesktop": {
+    "savedHint": "저장한 인증 정보는 Windows에서 암호화합니다. 주소를 변경할 때 필요한 인증 정보를 다시 입력하세요.",
+    "removeCredentials": "인증 정보 제거",
+    "proxyLabel": "Codex 데스크톱 프록시",
+    "proxyHint": "이 제공자에서 실행한 Codex 데스크톱에 적용합니다. 비워 두면 CC Switch의 전역 HTTP(S) 프록시를 사용합니다.",
+    "invalidProxy": "유효한 HTTP 또는 HTTPS 프록시 주소를 입력하세요.",
+    "launch": "Codex 데스크톱 실행",
+    "launchFailed": "Codex 데스크톱을 실행할 수 없습니다"
+  },
   "codexConfig": {
     "authJson": "auth.json (JSON) *",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",

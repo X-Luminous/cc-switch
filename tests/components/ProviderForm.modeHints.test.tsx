@@ -1,7 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ProviderForm } from "@/components/providers/forms/ProviderForm";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { parse } from "smol-toml";
+import {
+  ProviderForm,
+  type ProviderFormValues,
+} from "@/components/providers/forms/ProviderForm";
 import type { ProviderMeta } from "@/types";
 import type { AppMode } from "@/types/proxy";
 import { createTestQueryClient } from "../utils/testQueryClient";
@@ -99,14 +103,17 @@ function expandClaudeAdvanced() {
   expect(toggle).toHaveAttribute("aria-expanded", "true");
 }
 
-function renderCodex(meta?: ProviderMeta) {
+function renderCodex(
+  meta?: ProviderMeta,
+  onSubmit = vi.fn<(values: ProviderFormValues) => void>(),
+) {
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
       <ProviderForm
         appId="codex"
         providerId="relay"
         submitLabel="save-provider"
-        onSubmit={vi.fn()}
+        onSubmit={onSubmit}
         onCancel={vi.fn()}
         initialData={{
           name: "Relay",
@@ -261,6 +268,100 @@ describe("完整表单按实际模式提示（Codex）", () => {
 
     expect(document.getElementById("codex-upstream-format")).not.toBeNull();
     expect(screen.queryByText(IN_USE)).toBeNull();
+  });
+
+  it("保存和清空 Windows 桌面代理时沿用原供应商地址", async () => {
+    const agent = vi
+      .spyOn(navigator, "userAgent", "get")
+      .mockReturnValue("Windows NT 10.0");
+    onTestFinished(() => agent.mockRestore());
+    const submit = vi.fn<(values: ProviderFormValues) => void>();
+    const proxy = "http://127.0.0.1:35472";
+    const first = renderCodex(undefined, submit);
+    fireEvent.change(screen.getByLabelText("codexDesktop.proxyLabel"), {
+      target: { value: proxy },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "save-provider" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    const saved = submit.mock.calls[0][0];
+    expect(saved.meta?.codexDesktopProxyUrl).toBe(proxy);
+
+    first.unmount();
+    renderCodex(saved.meta, submit);
+    const field = screen.getByLabelText("codexDesktop.proxyLabel");
+    expect(field).toHaveValue(proxy);
+    fireEvent.change(field, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "save-provider" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+    const cleared = submit.mock.calls[1][0];
+    expect(cleared.meta?.codexDesktopProxyUrl).toBeUndefined();
+    for (const card of [saved, cleared]) {
+      expect(parse(JSON.parse(card.settingsConfig).config)).toMatchObject({
+        model_providers: { custom: { base_url: "https://relay.example/v1" } },
+      });
+    }
+  });
+
+  it("保留已加密凭据，直到用户明确移除或替换", async () => {
+    const agent = vi
+      .spyOn(navigator, "userAgent", "get")
+      .mockReturnValue("Windows NT 10.0");
+    onTestFinished(() => agent.mockRestore());
+    const submit = vi.fn<(values: ProviderFormValues) => void>();
+    const stored = {
+      address: "http://127.0.0.1:35472",
+      dpapi: "opaque-test-data",
+    };
+    renderCodex({ codexDesktopProxyUrl: stored }, submit);
+    const field = screen.getByLabelText("codexDesktop.proxyLabel");
+    const save = screen.getByRole("button", { name: "save-provider" });
+    expect(field).toHaveValue(stored.address);
+    expect(screen.queryByDisplayValue(stored.dpapi)).toBeNull();
+    fireEvent.click(save);
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    expect(submit.mock.calls[0][0].meta?.codexDesktopProxyUrl).toEqual(stored);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "codexDesktop.removeCredentials" }),
+    );
+    fireEvent.click(save);
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+    expect(submit.mock.calls[1][0].meta?.codexDesktopProxyUrl).toBe(
+      stored.address,
+    );
+  });
+
+  it("旧备份缺少代理凭据时保留待填写状态，并允许重新填写或清空", async () => {
+    const agent = vi
+      .spyOn(navigator, "userAgent", "get")
+      .mockReturnValue("Windows NT 10.0");
+    onTestFinished(() => agent.mockRestore());
+    const submit = vi.fn<(values: ProviderFormValues) => void>();
+    const pending = { address: "http://127.0.0.1:35472", dpapi: null };
+    const original = renderCodex({ codexDesktopProxyUrl: pending }, submit);
+    const field = screen.getByLabelText("codexDesktop.proxyLabel");
+    const save = screen.getByRole("button", { name: "save-provider" });
+    expect(field).toHaveValue(pending.address);
+    expect(field).toHaveAccessibleDescription(/user:password@host:port/);
+    fireEvent.click(save);
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    expect(submit.mock.calls[0][0].meta?.codexDesktopProxyUrl).toEqual(pending);
+
+    const replacement = "http://fixture:fixture@127.0.0.1:35472";
+    fireEvent.change(field, { target: { value: replacement } });
+    expect(field).toHaveAttribute("type", "password");
+    fireEvent.click(save);
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
+    expect(submit.mock.calls[1][0].meta?.codexDesktopProxyUrl).toBe(
+      replacement,
+    );
+
+    original.unmount();
+    renderCodex({ codexDesktopProxyUrl: pending }, submit);
+    fireEvent.click(screen.getByRole("button", { name: "common.clear" }));
+    fireEvent.click(screen.getByRole("button", { name: "save-provider" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(3));
+    expect(submit.mock.calls[2][0].meta?.codexDesktopProxyUrl).toBeUndefined();
   });
 });
 

@@ -351,6 +351,7 @@ impl Database {
         // 补齐缺失表/索引并执行迁移
         Self::create_tables_on_conn(&temp_conn)?;
         Self::apply_schema_migrations_on_conn(&temp_conn)?;
+        crate::codex_desktop::redact_legacy_addresses_in_copy(&temp_conn)?;
         // 导入和同步不经过保存时的校验：坏的自定义图标在这里清掉，不带进主库
         crate::services::provider::icon::strip_invalid_custom_icons(&temp_conn)?;
         on_staging_ready()?;
@@ -388,7 +389,8 @@ impl Database {
                 Backup::new(&conn, &mut snapshot).map_err(|e| AppError::Database(e.to_string()))?;
             Self::complete_backup(&backup, "创建内存数据库快照")?;
         }
-
+        drop(conn);
+        crate::codex_desktop::redact_legacy_addresses_in_copy(&snapshot)?;
         Ok(snapshot)
     }
 
@@ -1314,6 +1316,7 @@ impl Database {
         Self::ensure_incremental_auto_vacuum_on_conn(&staging_conn)?;
         Self::create_tables_on_conn(&staging_conn)?;
         Self::apply_schema_migrations_on_conn(&staging_conn)?;
+        crate::codex_desktop::redact_legacy_addresses_in_copy(&staging_conn)?;
         Self::ensure_model_pricing_seeded_on_conn(&staging_conn)?;
         Self::validate_sqlite_integrity(&staging_conn)?;
 

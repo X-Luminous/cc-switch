@@ -796,6 +796,9 @@ impl Database {
                 }
                 version = Self::get_user_version(conn)?;
             }
+            if Self::has_column(conn, "providers", "meta")? {
+                crate::codex_desktop::protect_legacy_addresses(conn)?;
+            }
             Ok(())
         })();
 

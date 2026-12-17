@@ -2236,6 +2236,15 @@
     "testFailed": "Hız testi başarısız oldu: {{error}}",
     "empty": "Uç nokta yok"
   },
+  "codexDesktop": {
+    "savedHint": "Kaydedilen kimlik bilgileri Windows tarafından şifrelenir. Adresi değiştirirseniz gerekli kimlik bilgilerini yeniden girin.",
+    "removeCredentials": "Kimlik bilgilerini kaldır",
+    "proxyLabel": "Codex Masaüstü proxy'si",
+    "proxyHint": "Bu sağlayıcıdan başlatılan Codex Masaüstü için kullanılır. Boş bırakılırsa CC Switch genel HTTP(S) proxy'si kullanılır.",
+    "invalidProxy": "Geçerli bir HTTP veya HTTPS proxy adresi girin.",
+    "launch": "Codex Masaüstü'nü başlat",
+    "launchFailed": "Codex Masaüstü başlatılamadı"
+  },
   "codexConfig": {
     "authJson": "auth.json (JSON) *",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",

@@ -10,6 +10,9 @@ mod claude_mcp;
 mod claude_plugin;
 mod codebuddy_config;
 mod codex_config;
+mod codex_desktop;
+#[cfg(windows)]
+pub use codex_desktop::run_helper as run_codex_desktop_helper;
 mod codex_history_migration;
 mod codex_rollout_file;
 mod codex_state_db;
@@ -1895,6 +1898,7 @@ pub fn run() {
             commands::list_tool_installations,
             // Provider terminal
             commands::open_provider_terminal,
+            codex_desktop::open_codex_desktop,
             // Universal Provider management
             commands::get_universal_providers,
             commands::upsert_universal_provider,

@@ -7,8 +7,10 @@ import type {
   DraggableSyntheticListeners,
 } from "@dnd-kit/core";
 import type { Provider } from "@/types";
-import type { AppId } from "@/lib/api";
+import { providersApi, type AppId } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { isWindows } from "@/lib/platform";
+import { toast } from "@/lib/toast";
 import { ProviderIconBox } from "@/components/ProviderIconBox";
 import { HoverTip } from "@/components/ui/hover-tip";
 import UsageFooter from "@/components/UsageFooter";
@@ -227,6 +229,26 @@ export function ProviderCard({
   dragHandleProps,
 }: ProviderCardProps) {
   const { t } = useTranslation();
+  const [isOpeningCodexDesktop, setIsOpeningCodexDesktop] = useState(false);
+  const canOpenCodexDesktop =
+    isWindows() &&
+    appId === "codex" &&
+    isCurrent &&
+    presentation.tone === "direct" &&
+    !terminalNeedsRoute(provider, appId);
+
+  const openCodexDesktop = async () => {
+    setIsOpeningCodexDesktop(true);
+    try {
+      await providersApi.openCodexDesktop(provider.id);
+    } catch (error) {
+      toast.error(t("codexDesktop.launchFailed"), {
+        description: String(error),
+      });
+    } finally {
+      setIsOpeningCodexDesktop(false);
+    }
+  };
   const codexOfficialIdentity = resolveCodexOfficialIdentity(appId, provider);
   const isBoundCodexOfficial = codexOfficialIdentity === "managed_account";
   const isCodexOauth =
@@ -789,6 +811,10 @@ export function ProviderCard({
                 ? () => onOpenTerminal(provider)
                 : undefined
             }
+            onOpenCodexDesktop={
+              canOpenCodexDesktop ? openCodexDesktop : undefined
+            }
+            isOpeningCodexDesktop={isOpeningCodexDesktop}
             openTerminalIsolated={terminalIsIsolated(provider, appId)}
             openTerminalDisabledReason={
               terminalNeedsRoute(provider, appId)

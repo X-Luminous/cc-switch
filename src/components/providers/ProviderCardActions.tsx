@@ -74,6 +74,8 @@ interface ProviderCardActionsProps {
   isTesting?: boolean;
   onConfigureUsage?: () => void;
   onOpenTerminal?: () => void;
+  onOpenCodexDesktop?: () => void;
+  isOpeningCodexDesktop?: boolean;
   /** 这张卡打开的终端是否与 CC Switch 的切换隔离（见 terminalIsIsolated），决定提示里带不带「环境隔离」 */
   openTerminalIsolated?: boolean;
   /** 卡片终端打不通时的原因（只能经路由用的卡，见 terminalNeedsRoute）：按钮仍在、置灰 */
@@ -96,6 +98,8 @@ export function ProviderCardActions({
   isTesting,
   onConfigureUsage,
   onOpenTerminal,
+  onOpenCodexDesktop,
+  isOpeningCodexDesktop,
   openTerminalIsolated,
   openTerminalDisabledReason,
 }: ProviderCardActionsProps) {
@@ -207,6 +211,14 @@ export function ProviderCardActions({
           </DropdownMenuTrigger>
         </HoverTip>
         <DropdownMenuContent align="end" className="min-w-[180px]">
+          {onOpenCodexDesktop && (
+            <DropdownMenuItem
+              disabled={isOpeningCodexDesktop}
+              onSelect={onOpenCodexDesktop}
+            >
+              {t("codexDesktop.launch")}
+            </DropdownMenuItem>
+          )}
           {menuItems.map((item) => (
             <ModeMenuItem key={item.key} item={item} />
           ))}

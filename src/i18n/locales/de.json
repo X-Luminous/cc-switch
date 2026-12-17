@@ -2307,6 +2307,15 @@
     "testFailed": "Geschwindigkeitstest fehlgeschlagen: {{error}}",
     "empty": "Keine Endpunkte"
   },
+  "codexDesktop": {
+    "savedHint": "Windows schützt die gespeicherten Zugangsdaten. Gib sie erneut ein, wenn du die Adresse änderst.",
+    "removeCredentials": "Zugangsdaten entfernen",
+    "proxyLabel": "Proxy für Codex Desktop",
+    "proxyHint": "Gilt für Codex Desktop beim Start über diesen Anbieter. Ohne Angabe wird der globale HTTP(S)-Proxy von CC Switch verwendet.",
+    "invalidProxy": "Gib eine gültige HTTP- oder HTTPS-Proxy-Adresse ein.",
+    "launch": "Codex Desktop starten",
+    "launchFailed": "Codex Desktop konnte nicht gestartet werden"
+  },
   "codexConfig": {
     "authJson": "auth.json (JSON) *",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",

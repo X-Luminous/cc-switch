@@ -2307,6 +2307,15 @@
     "testFailed": "测速失败: {{error}}",
     "empty": "暂无端点"
   },
+  "codexDesktop": {
+    "savedHint": "Windows 已加密保存代理凭据。修改地址时，请重新填写所需的用户名和密码。",
+    "removeCredentials": "移除代理凭据",
+    "proxyLabel": "Codex 桌面版代理",
+    "proxyHint": "用于从这张供应商卡片启动的 Codex 桌面版。留空使用 CC Switch 的全局 HTTP(S) 代理。",
+    "invalidProxy": "请输入有效的 HTTP 或 HTTPS 代理地址。",
+    "launch": "启动 Codex 桌面版",
+    "launchFailed": "无法启动 Codex 桌面版"
+  },
   "codexConfig": {
     "authJson": "auth.json (JSON) *",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",

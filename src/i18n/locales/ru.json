@@ -2307,6 +2307,15 @@
     "testFailed": "Не удалось проверить скорость: {{error}}",
     "empty": "Endpoint'ы отсутствуют"
   },
+  "codexDesktop": {
+    "savedHint": "Сохранённые учётные данные зашифрованы в Windows. При изменении адреса введите необходимые учётные данные заново.",
+    "removeCredentials": "Удалить учётные данные",
+    "proxyLabel": "Прокси для Codex Desktop",
+    "proxyHint": "Применяется при запуске Codex Desktop с этим поставщиком. Если поле пустое, используется глобальный HTTP(S)-прокси CC Switch.",
+    "invalidProxy": "Введите корректный адрес HTTP- или HTTPS-прокси.",
+    "launch": "Запустить Codex Desktop",
+    "launchFailed": "Не удалось запустить Codex Desktop"
+  },
   "codexConfig": {
     "authJson": "auth.json (JSON) *",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",

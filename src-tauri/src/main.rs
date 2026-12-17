@@ -2,6 +2,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
+    #[cfg(windows)]
+    if let Some(code) = cc_switch_lib::run_codex_desktop_helper() {
+        std::process::exit(code);
+    }
+
     #[cfg(target_os = "linux")]
     {
         // AppImage 的 GTK 启动钩子 (linuxdeploy-plugin-gtk.sh) 会无条件

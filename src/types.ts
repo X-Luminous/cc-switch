@@ -223,6 +223,8 @@ export interface ProviderMeta {
   promptCacheRouting?: PromptCacheRoutingMode;
   // Codex OAuth FAST mode: injects service_tier="priority" on ChatGPT Codex requests
   codexFastMode?: boolean;
+  /** HTTP(S) proxy for Windows Codex Desktop launches from this provider. */
+  codexDesktopProxyUrl?: string | { address: string; dpapi: string | null };
   // Codex Responses -> Chat Completions reasoning capability metadata
   codexChatReasoning?: CodexChatReasoning;
   // Claude route → OpenAI Chat / Responses: how the client's thinking effort is sent upstream (absent = auto)

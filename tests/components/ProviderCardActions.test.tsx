@@ -1,8 +1,19 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { ProviderCard } from "@/components/providers/ProviderCard";
 import { ProviderCardActions } from "@/components/providers/ProviderCardActions";
 import type { CardPresentation } from "@/components/providers/presentation";
+import { server } from "../msw/server";
+import { createTestQueryClient } from "../utils/testQueryClient";
 
 async function openMenu(presentation: CardPresentation) {
   const user = userEvent.setup();
@@ -115,6 +126,81 @@ describe("ProviderCardActions — mode items in the more menu", () => {
         .map((item) => item.textContent),
     ).toEqual(["provider.duplicate", "common.delete"]);
   });
+});
+
+it("launches the current direct Codex card through its own menu command", async () => {
+  const agent = vi
+    .spyOn(navigator, "userAgent", "get")
+    .mockReturnValue("Windows NT 10.0");
+  onTestFinished(() => agent.mockRestore());
+  const requests: unknown[] = [];
+  server.use(
+    http.post("http://tauri.local/open_codex_desktop", async ({ request }) => {
+      requests.push(await request.json());
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const user = userEvent.setup();
+  const switchProvider = vi.fn();
+  const client = createTestQueryClient();
+  const card = {
+    provider: {
+      id: "desktop-card",
+      name: "Desktop fixture",
+      settingsConfig: { config: "", auth: { OPENAI_API_KEY: "fixture" } },
+      meta: { codexDesktopProxyUrl: "http://127.0.0.1:35472" },
+    },
+    appId: "codex" as const,
+    onDelete: vi.fn(),
+    onEdit: vi.fn(),
+    onOpenWebsite: vi.fn(),
+  };
+  const { rerender } = render(
+    <ProviderCard
+      {...card}
+      isCurrent={false}
+      presentation={{
+        buttons: [
+          {
+            key: "switch",
+            label: "providerCard.action.switch",
+            onClick: switchProvider,
+          },
+        ],
+        chips: [],
+      }}
+    />,
+    {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
+  await user.click(
+    screen.getByRole("button", { name: "providerCard.action.switch" }),
+  );
+  expect(switchProvider).toHaveBeenCalledTimes(1);
+  expect(requests).toEqual([]);
+
+  rerender(
+    <ProviderCard
+      {...card}
+      isCurrent
+      presentation={{ tone: "direct", buttons: [], chips: [] }}
+    />,
+  );
+  await user.click(
+    screen.getByRole("button", { name: "providerCard.action.more" }),
+  );
+  await user.click(
+    within(await screen.findByRole("menu")).getByRole("menuitem", {
+      name: "codexDesktop.launch",
+    }),
+  );
+  await waitFor(() =>
+    expect(requests).toEqual([{ providerId: card.provider.id }]),
+  );
+  expect(switchProvider).toHaveBeenCalledTimes(1);
 });
 
 describe("ProviderCardActions — open terminal", () => {

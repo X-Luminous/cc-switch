@@ -11,6 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
+import { isWindows } from "@/lib/platform";
 import { Button } from "@/components/ui/button";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { ImeSafeInput } from "@/components/ui/ime-safe-input";
@@ -532,6 +533,7 @@ function ProviderFormFull({
     );
     setPromptCacheRouting(initialData?.meta?.promptCacheRouting ?? "auto");
     setCustomUserAgent(initialData?.meta?.customUserAgent ?? "");
+    setCodexDesktopProxyUrl(initialData?.meta?.codexDesktopProxyUrl ?? "");
     setBillingMultiplier(initialData?.meta?.billingMultiplier ?? "");
     setLocalProxyHeadersOverride(
       formatRequestOverrideObject(
@@ -796,6 +798,10 @@ function ProviderFormFull({
   const [customUserAgent, setCustomUserAgent] = useState<string>(
     () => initialData?.meta?.customUserAgent ?? "",
   );
+  const [codexDesktopProxyUrl, setCodexDesktopProxyUrl] = useState(
+    () => initialData?.meta?.codexDesktopProxyUrl ?? "",
+  );
+  const showCodexDesktopProxy = appId === "codex" && isWindows();
   const [billingMultiplier, setBillingMultiplier] = useState(
     initialData?.meta?.billingMultiplier ?? "",
   );
@@ -1505,8 +1511,30 @@ function ProviderFormFull({
 
   const shouldApplyLocalProxyRequestOverrides =
     (appId === "claude" || appId === "codex") && category !== "official";
+  const desktopProxy =
+    typeof codexDesktopProxyUrl === "string"
+      ? codexDesktopProxyUrl.trim()
+      : codexDesktopProxyUrl;
+  const savedDesktopProxy =
+    typeof desktopProxy === "object" ? desktopProxy : undefined;
 
   const handleSubmit = async (values: ProviderFormData) => {
+    if (
+      showCodexDesktopProxy &&
+      typeof desktopProxy === "string" &&
+      desktopProxy
+    ) {
+      const address = URL.canParse(desktopProxy) ? new URL(desktopProxy) : null;
+      if (
+        !address ||
+        !["http:", "https:"].includes(address.protocol) ||
+        address.pathname !== "/" ||
+        /[?#]/.test(desktopProxy)
+      ) {
+        toast.error(t("codexDesktop.invalidProxy"));
+        return;
+      }
+    }
     if (
       supportsBillingMultiplier &&
       !isValidBillingMultiplier(billingMultiplier)
@@ -2321,6 +2349,9 @@ function ProviderFormFull({
         (appId === "claude" || appId === "codex") && category !== "official"
           ? customUserAgent.trim() || undefined
           : undefined,
+      codexDesktopProxyUrl: showCodexDesktopProxy
+        ? desktopProxy || undefined
+        : baseMeta?.codexDesktopProxyUrl,
       localProxyRequestOverrides: shouldApplyLocalProxyRequestOverrides
         ? overridesResult.overrides
         : undefined,
@@ -3247,6 +3278,59 @@ function ProviderFormFull({
               variant={useStackLayout ? "stack" : "classic"}
               directModeFormatNotice={directModeFormatNotice}
             />
+          )}
+
+          {showCodexDesktopProxy && (
+            <div className="space-y-2">
+              <Label htmlFor="codex-desktop-proxy">
+                {t("codexDesktop.proxyLabel")}
+              </Label>
+              <ImeSafeInput
+                id="codex-desktop-proxy"
+                type={savedDesktopProxy ? "text" : "password"}
+                autoComplete="off"
+                spellCheck={false}
+                value={
+                  typeof codexDesktopProxyUrl === "string"
+                    ? codexDesktopProxyUrl
+                    : codexDesktopProxyUrl.address
+                }
+                onValueChange={setCodexDesktopProxyUrl}
+                placeholder="http://127.0.0.1:7890"
+                aria-describedby="codex-desktop-proxy-hint"
+              />
+              <p id="codex-desktop-proxy-hint" className="text-xs text-fg-2">
+                {savedDesktopProxy?.dpapi === null && (
+                  <span className="block">
+                    {t("common.required")}{" "}
+                    <code>http(s)://user:password@host:port</code>
+                  </span>
+                )}
+                {t(
+                  savedDesktopProxy?.dpapi
+                    ? "codexDesktop.savedHint"
+                    : "codexDesktop.proxyHint",
+                )}
+              </p>
+              {savedDesktopProxy && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setCodexDesktopProxyUrl(
+                      savedDesktopProxy.dpapi ? savedDesktopProxy.address : "",
+                    )
+                  }
+                >
+                  {t(
+                    savedDesktopProxy.dpapi
+                      ? "codexDesktop.removeCredentials"
+                      : "common.clear",
+                  )}
+                </Button>
+              )}
+            </div>
           )}
 
           {usesGeminiStyleForm(appId) && (

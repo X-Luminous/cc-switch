@@ -2307,6 +2307,15 @@
     "testFailed": "速度テストに失敗しました: {{error}}",
     "empty": "エンドポイントがありません"
   },
+  "codexDesktop": {
+    "savedHint": "認証情報は Windows で暗号化されています。アドレスを変更するときは、必要な認証情報を再入力してください。",
+    "removeCredentials": "認証情報を削除",
+    "proxyLabel": "Codex デスクトップ版のプロキシ",
+    "proxyHint": "このプロバイダーから起動する Codex デスクトップ版に適用します。空欄の場合は CC Switch のグローバル HTTP(S) プロキシを使用します。",
+    "invalidProxy": "有効な HTTP または HTTPS プロキシアドレスを入力してください。",
+    "launch": "Codex デスクトップ版を起動",
+    "launchFailed": "Codex デスクトップ版を起動できませんでした"
+  },
   "codexConfig": {
     "authJson": "auth.json (JSON) *",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",

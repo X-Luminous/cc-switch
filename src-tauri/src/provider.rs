@@ -656,6 +656,12 @@ pub struct ProviderMeta {
     /// Codex OAuth FAST mode: inject `service_tier = "priority"` for ChatGPT Codex requests.
     #[serde(rename = "codexFastMode", skip_serializing_if = "Option::is_none")]
     pub codex_fast_mode: Option<bool>,
+    /// An HTTP(S) proxy for launching the native Windows Codex Desktop client.
+    #[serde(
+        rename = "codexDesktopProxyUrl",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub codex_desktop_proxy_url: Option<crate::codex_desktop::CardProxy>,
     /// Codex Responses -> Chat Completions reasoning capability metadata.
     #[serde(rename = "codexChatReasoning", skip_serializing_if = "Option::is_none")]
     pub codex_chat_reasoning: Option<CodexChatReasoningConfig>,
